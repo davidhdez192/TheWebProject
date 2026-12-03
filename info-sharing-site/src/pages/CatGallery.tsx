@@ -1,7 +1,6 @@
 import { useState } from "react";
 import GalleryLightbox from "../components/GalleryLightbox";
 
-
 const images = import.meta.glob<string>(
   "../assets/gallery/*.{png,jpg,jpeg,webp}",
   {
@@ -17,27 +16,31 @@ const imageDescriptions: Record<string, string> = {
   mieu_iced: "The ice queen cat lord reigns supreme.",
   mieu_traditional: "Sometimes, a tradition must be kept.",
   yaemiko: "Genshin could never.",
+};
 
-}
+const imageTitles: Record<string, string> = {
+  cat_couple: "Goldskins Miqote Couple",
+  crystal_gaze: "The Eye of Mieu",
+};
 
-const galleryImages = Object.entries(images).map(
-  ([filePath, imagePath]) => {
-    const fileName = filePath.split("/").pop();
-    const nameWithoutExtension = fileName?.split(".")[0];
+const galleryImages = Object.entries(images).map(([filePath, imagePath]) => {
+  const fileName = filePath.split("/").pop();
+  const nameWithoutExtension = fileName?.split(".")[0];
 
-    const title = nameWithoutExtension
-      ?.replaceAll("_", " ")
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
+  const title = nameWithoutExtension
+    ?.replaceAll("_", " ")
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 
-    return {
-      src: imagePath,
-      title: title ?? "Untitled Cat",
-      description: imageDescriptions[nameWithoutExtension ?? ""] ?? "No description available.",
-    };
-  },
-);
+  return {
+    src: imagePath,
+    title: imageTitles[nameWithoutExtension ?? ""] ?? title ?? "Untitled Cat",
+    description:
+      imageDescriptions[nameWithoutExtension ?? ""] ??
+      "No description available.",
+  };
+});
 
 function CatGallery() {
   const [selectedImage, setSelectedImage] = useState<{
@@ -46,15 +49,45 @@ function CatGallery() {
     description: string;
   } | null>(null);
 
+  function handleNavigate(direction: "next" | "previous") {
+    if (selectedImage === null) return;
+
+    const currentIndex = galleryImages.findIndex(
+      (image) => image.src === selectedImage.src,
+    );
+
+    const totalImages = galleryImages.length;
+
+    const nextIndex =
+      direction === "next"
+        ? (currentIndex + 1) % totalImages
+        : (currentIndex - 1 + totalImages) % totalImages;
+
+    setSelectedImage(galleryImages[nextIndex]);
+  }
+
   return (
     <main>
       <h1>My Cat Gallery</h1>
       <p>Welcome to my collection of cats!</p>
 
       <div className="gallery-grid">
-        {selectedImage !== null && ( <GalleryLightbox src={selectedImage.src} title={selectedImage.title} description={selectedImage.description} onClose={() => setSelectedImage( null )} />)}
+        {selectedImage !== null && (
+          <GalleryLightbox
+            src={selectedImage.src}
+            title={selectedImage.title}
+            description={selectedImage.description}
+            onClose={() => setSelectedImage(null)}
+            onNavigate={handleNavigate}
+          />
+        )}
         {galleryImages.map((image) => (
-          <img key={image.src} src={image.src} alt={image.title} onClick={() => setSelectedImage(image)} />
+          <img
+            key={image.src}
+            src={image.src}
+            alt={image.title}
+            onClick={() => setSelectedImage(image)}
+          />
         ))}
       </div>
     </main>
